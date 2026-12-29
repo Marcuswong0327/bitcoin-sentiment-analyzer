@@ -1,0 +1,5 @@
+step,rows
+Raw rows in file,1000025
+After malformed-row removal,999991
+Keep tweets with >= 3 words,976139
+Remove duplicate cleaned tweets,671304

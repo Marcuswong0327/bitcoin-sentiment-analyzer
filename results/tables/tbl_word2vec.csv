@@ -1,0 +1,10 @@
+item,value
+Training tweets (train split only),469912.0
+Word2Vec vocabulary (min_count=3),44298.0
+Model vocabulary (incl. PAD/UNK),50000.0
+Vocabulary covered by Word2Vec,44298.0
+MAXLEN (95th pct of train length),27.0
+Vector size,100.0
+Window,5.0
+Epochs,5.0
+Train time (s),21.3

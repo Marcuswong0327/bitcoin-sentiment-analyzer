@@ -1,0 +1,7 @@
+item,value
+MODE,full
+GPU,"[PhysicalDevice(name='/physical_device:GPU:0', device_type='GPU')]"
+Total runtime (min),37.2
+Seeds,"[42, 7, 123, 2024, 31]"
+"Epochs (max, early stopping patience 2)",8
+Batch size,512

@@ -1,0 +1,7 @@
+Comparison,mean diff (Macro-F1),hybrid wins (seeds),paired t p-value
+Parallel Hybrid NN (proposed) vs Bi-LSTM + Conv1D,-0.0048329235519810835,1,0.04722209541470942
+Parallel Hybrid NN (proposed) vs Conv1D,0.0025591176178222596,5,0.001389026484590468
+Parallel Hybrid NN (proposed) vs Ensemble: Conv1D+LSTM+GRU (soft vote),-0.005370652807361887,0,0.0015080009624250156
+Parallel Hybrid NN (proposed) vs Ensemble: all 5 DL models (soft vote),-0.0063673906308829185,0,0.0011377237635981127
+Parallel Hybrid NN (proposed) vs GRU,-0.0006493297589281966,2,0.7020783120045353
+Parallel Hybrid NN (proposed) vs LSTM,-0.0008416204835674623,1,0.379012508205561

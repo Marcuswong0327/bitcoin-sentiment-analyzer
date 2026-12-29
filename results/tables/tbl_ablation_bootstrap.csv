@@ -1,0 +1,2 @@
+Comparison,mean_diff,CI95_low,CI95_high,p_approx
+Full Multi-Modal vs Text-Only (metadata gain),-0.0015446797211379254,-0.002203840924949474,-0.0009156644278326354,0.0

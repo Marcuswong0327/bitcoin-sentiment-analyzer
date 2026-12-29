@@ -1,0 +1,408 @@
+{
+  "versions": {
+    "python": "3.13.5",
+    "tensorflow-cpu": "2.22.1",
+    "tensorflow": "2.22.1",
+    "keras": "3.15.1",
+    "gensim": "4.4.0",
+    "scikit-learn": "1.6.1",
+    "numpy": "2.5.5",
+    "pandas": "3.1.2",
+    "nltk": "3.10.4",
+    "h5py": "3.14.0"
+  },
+  "devices": [
+    "CPU"
+  ],
+  "inputs": [
+    {
+      "name": "input_layer",
+      "shape": "(None, 27)",
+      "dtype": "int32"
+    },
+    {
+      "name": "input_layer_1",
+      "shape": "(None, 5)",
+      "dtype": "float32"
+    }
+  ],
+  "outputs": [
+    {
+      "name": "keras_tensor_22",
+      "shape": "(None, 3)",
+      "dtype": "float32"
+    }
+  ],
+  "vocab": {
+    "type": "dict",
+    "size": 49998,
+    "min": 2,
+    "max": 49999,
+    "first": [
+      [
+        "bitcoin",
+        2
+      ],
+      [
+        "btc",
+        3
+      ],
+      [
+        "crypto",
+        4
+      ],
+      [
+        "cryptocurrency",
+        5
+      ],
+      [
+        "eth",
+        6
+      ],
+      [
+        "project",
+        7
+      ],
+      [
+        "ethereum",
+        8
+      ],
+      [
+        "airdrop",
+        9
+      ],
+      [
+        "blockchain",
+        10
+      ],
+      [
+        "bnb",
+        11
+      ]
+    ]
+  },
+  "scaler": {
+    "features": [
+      "user_followers",
+      "user_friends",
+      "user_favourites",
+      "user_verified",
+      "n_hashtags"
+    ],
+    "mean": [
+      5.810911640139109,
+      5.599726606978887,
+      6.70347403396149,
+      0.009750761844770936,
+      1.463245369919774
+    ],
+    "scale": [
+      2.492220152580625,
+      1.9264054598007845,
+      2.6575400673651624,
+      0.09826334254551641,
+      0.720351642699373
+    ],
+    "n_samples_seen": 469912,
+    "sklearn_version": null,
+    "inverse_log_mean": [
+      332.92340493622777,
+      269.35248483905787,
+      814.2330587038801,
+      0.009750761844770936,
+      3.3199566605248205
+    ]
+  },
+  "scaler_warnings": [],
+  "word2vec": {
+    "vocabulary": 44298,
+    "vector_size": 100,
+    "similar_bitcoin": [
+      [
+        "btc",
+        0.6595926284790039
+      ],
+      [
+        "crypto",
+        0.5890656113624573
+      ],
+      [
+        "eth",
+        0.4955380856990814
+      ],
+      [
+        "altcoins",
+        0.4539090394973755
+      ],
+      [
+        "cryptos",
+        0.41681522130966187
+      ]
+    ],
+    "keras_embedding_shape": [
+      50000,
+      100
+    ],
+    "mean_cosine_first_shared_words": 0.7988113164901733
+  },
+  "samples": [
+    {
+      "text": "@user This is an exciting chance to buy #Bitcoin! Prices look nice and the growth is worth watching https://example.com",
+      "clean": "exciting chance buy bitcoin price look nice growth worth watching",
+      "tokens": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        968,
+        426,
+        18,
+        2,
+        20,
+        66,
+        165,
+        520,
+        267,
+        587
+      ],
+      "metadata_raw": {
+        "user_followers": 1200,
+        "user_friends": 350,
+        "user_favourites": 2500,
+        "user_verified": 0,
+        "n_hashtags": 1
+      },
+      "metadata_scaled": [
+        0.5135975480079651,
+        0.1355164498090744,
+        0.4218080937862396,
+        -0.09923092275857925,
+        -1.0690586566925049
+      ],
+      "probabilities": {
+        "Negative": 0.0003643564705271274,
+        "Neutral": 0.0003319921379443258,
+        "Positive": 0.9993035793304443
+      },
+      "prediction": "Positive",
+      "occlusion": [
+        {
+          "token": "exciting",
+          "drop": 0.00047391653060913086
+        },
+        {
+          "token": "chance",
+          "drop": 0.0004526376724243164
+        },
+        {
+          "token": "buy",
+          "drop": 5.8770179748535156e-05
+        },
+        {
+          "token": "bitcoin",
+          "drop": 5.960464477539062e-07
+        },
+        {
+          "token": "price",
+          "drop": 9.34600830078125e-05
+        },
+        {
+          "token": "look",
+          "drop": 0.00027751922607421875
+        },
+        {
+          "token": "nice",
+          "drop": 0.0006941556930541992
+        },
+        {
+          "token": "growth",
+          "drop": 0.001034379005432129
+        },
+        {
+          "token": "worth",
+          "drop": 0.0005067586898803711
+        },
+        {
+          "token": "watching",
+          "drop": 0.0005887746810913086
+        }
+      ]
+    },
+    {
+      "text": "Bitcoin crash is terrible, this market is bad and I am worried about losing money",
+      "clean": "bitcoin crash terrible market bad worried losing money",
+      "tokens": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        374,
+        3695,
+        17,
+        475,
+        2014,
+        1215,
+        23
+      ],
+      "metadata_raw": null,
+      "metadata_scaled": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "probabilities": {
+        "Negative": 0.99725741147995,
+        "Neutral": 0.0016238292446359992,
+        "Positive": 0.0011188234202563763
+      },
+      "prediction": "Negative",
+      "occlusion": [
+        {
+          "token": "bitcoin",
+          "drop": -0.0005627274513244629
+        },
+        {
+          "token": "crash",
+          "drop": -0.0004023909568786621
+        },
+        {
+          "token": "terrible",
+          "drop": 0.002162039279937744
+        },
+        {
+          "token": "market",
+          "drop": -0.0006581544876098633
+        },
+        {
+          "token": "bad",
+          "drop": 0.0007025599479675293
+        },
+        {
+          "token": "worried",
+          "drop": 0.00010669231414794922
+        },
+        {
+          "token": "losing",
+          "drop": 0.001365363597869873
+        },
+        {
+          "token": "money",
+          "drop": 0.0025258660316467285
+        }
+      ]
+    },
+    {
+      "text": "Bitcoin blockchain transaction was recorded on Tuesday morning according to the report",
+      "clean": "bitcoin blockchain transaction recorded tuesday morning according report",
+      "tokens": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        0,
+        2,
+        10,
+        194,
+        4298,
+        1944,
+        400,
+        576,
+        508
+      ],
+      "metadata_raw": null,
+      "metadata_scaled": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "probabilities": {
+        "Negative": 0.0030319548677653074,
+        "Neutral": 0.9805035591125488,
+        "Positive": 0.016464482992887497
+      },
+      "prediction": "Neutral",
+      "occlusion": [
+        {
+          "token": "bitcoin",
+          "drop": -0.0012736916542053223
+        },
+        {
+          "token": "blockchain",
+          "drop": -0.0034708380699157715
+        },
+        {
+          "token": "transaction",
+          "drop": 0.0035740137100219727
+        },
+        {
+          "token": "recorded",
+          "drop": 0.0011906623840332031
+        },
+        {
+          "token": "tuesday",
+          "drop": 0.012241482734680176
+        },
+        {
+          "token": "morning",
+          "drop": -0.0015360713005065918
+        },
+        {
+          "token": "according",
+          "drop": 0.03614157438278198
+        },
+        {
+          "token": "report",
+          "drop": 0.009067118167877197
+        }
+      ]
+    }
+  ],
+  "direct_call_max_difference": 0.0
+}

@@ -1,0 +1,13 @@
+Model,params,val Macro-F1
+LSTM,"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",0.8843283228180366
+LSTM,"{'units': 64, 'dropout': 0.3, 'lr': 0.001}",0.881151476456048
+LSTM,"{'units': 64, 'dropout': 0.5, 'lr': 0.0005}",0.877348344188564
+LSTM,"{'units': 128, 'dropout': 0.5, 'lr': 0.0005}",0.8823437734903649
+GRU,"{'units': 128, 'dropout': 0.5, 'lr': 0.0005}",0.8852660416212519
+GRU,"{'units': 64, 'dropout': 0.3, 'lr': 0.001}",0.88299579788912
+GRU,"{'units': 64, 'dropout': 0.5, 'lr': 0.0005}",0.8768175752126691
+GRU,"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",0.8897447356406372
+Bi-LSTM + Conv1D,"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",0.8935494062581656
+Bi-LSTM + Conv1D,"{'units': 64, 'dropout': 0.3, 'lr': 0.001}",0.8883735182749971
+Bi-LSTM + Conv1D,"{'units': 64, 'dropout': 0.5, 'lr': 0.0005}",0.882162601824691
+Bi-LSTM + Conv1D,"{'units': 128, 'dropout': 0.5, 'lr': 0.0005}",0.8881008256709068

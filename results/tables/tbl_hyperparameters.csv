@@ -1,0 +1,9 @@
+Model,best_params,cv Macro-F1
+Logistic Regression,{'C': 10},0.5963610318023216
+Linear SVM,{'estimator__C': 1},0.5655104245999284
+Random Forest,"{'min_samples_leaf': 10, 'max_depth': 20}",0.5918900365827952
+Conv1D,"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",
+LSTM,"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",
+GRU,"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",
+Bi-LSTM + Conv1D,"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",
+Parallel Hybrid NN (proposed),"{'units': 128, 'dropout': 0.3, 'lr': 0.001}",
