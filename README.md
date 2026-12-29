@@ -33,6 +33,23 @@ streamlit run app.py
 
 Then open the local URL shown in the terminal.
 
+## Railway
+
+The repository includes a `Dockerfile` and `railway.json`. Railway builds the image from the Dockerfile, downloads the NLTK data, and reassembles the model with a SHA-256 check. The service starts with:
+
+```bash
+streamlit run app.py --server.port $PORT --server.address 0.0.0.0 --server.headless true
+```
+
+The health check path is `/_stcore/health`. Railway injects `PORT`.
+
+To build and run the same image locally:
+
+```bash
+docker build -t bitcoin-sentiment-analyzer .
+docker run --rm -e PORT=8080 -p 8080:8080 bitcoin-sentiment-analyzer
+```
+
 ## Tests
 
 ```bash
