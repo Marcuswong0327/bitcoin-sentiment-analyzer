@@ -238,7 +238,7 @@ def shap_bars(frame: pd.DataFrame) -> go.Figure:
     )
     figure.update_layout(
         title="Mean absolute SHAP value of metadata features",
-        xaxis_title="Mean |SHAP|",
+        xaxis_title="Mean absolute SHAP",
         height=320,
         **PLOTLY_LAYOUT,
     )

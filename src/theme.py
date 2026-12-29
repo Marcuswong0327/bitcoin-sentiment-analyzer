@@ -19,12 +19,6 @@ SENTIMENT_COLOURS = {
     "Neutral": NEUTRAL,
     "Positive": POSITIVE,
 }
-SENTIMENT_EMOJI = {
-    "Negative": "🔻",
-    "Neutral": "➖",
-    "Positive": "🔺",
-}
-
 CSS = f"""
 <style>
     .stApp {{
@@ -74,9 +68,7 @@ CSS = f"""
     }}
     .kpi-label {{
         color: {MUTED};
-        font-size: 0.82rem;
-        text-transform: uppercase;
-        letter-spacing: 0.04em;
+        font-size: 0.9rem;
     }}
     .kpi-value {{
         color: {NAVY};
@@ -171,10 +163,8 @@ def kpi_card(label: str, value: str, note: str = "") -> str:
 
 def sentiment_banner(label: str, confidence: float) -> str:
     colour = SENTIMENT_COLOURS[label]
-    emoji = SENTIMENT_EMOJI[label]
     return (
         f'<div class="sentiment-banner" style="background:{colour};">'
-        f'<div style="font-size:0.9rem; opacity:0.9;">Predicted sentiment</div>'
-        f'<div style="font-size:1.8rem; font-weight:700;">{emoji} {label}</div>'
+        f'<div style="font-size:1.8rem; font-weight:700;">{label}</div>'
         f'<div>Confidence {confidence:.1%}</div></div>'
     )

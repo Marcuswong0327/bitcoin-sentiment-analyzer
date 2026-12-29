@@ -7,19 +7,15 @@ import streamlit as st
 
 def render() -> None:
     st.title("How it works")
-    st.write(
-        "The app follows the same cleaning, encoding and metadata steps that were used to train "
-        "the saved seed-42 model."
-    )
 
     st.subheader("Pipeline")
     steps = [
-        ("1. Clean", "Lower-case, remove URLs and mentions, keep hashtag words, keep letters only, drop stop-words except no/not/nor/against, then lemmatise."),
-        ("2. Label (training)", "VADER scored the original text after URL and mention removal. Compound ≥ 0.05 Positive, ≤ −0.05 Negative, otherwise Neutral."),
-        ("3. Word2Vec 100-d", "A 100-dimension Word2Vec model trained on the training split initialised the embedding. The embedding was then fine-tuned."),
+        ("1. Clean", "Lower-case, remove URLs and mentions, keep hashtag words, keep letters only, drop stop-words except no, not, nor and against, then lemmatise."),
+        ("2. Label", "Training only. VADER scored the original text after URL and mention removal. Compound of 0.05 or more is Positive, minus 0.05 or less is Negative, otherwise Neutral."),
+        ("3. Word2Vec", "A 100-dimension Word2Vec model trained on the training split initialised the embedding. The embedding was then fine-tuned."),
         ("4. Encode", "Words become vocabulary ids. The last 27 tokens are kept and padded on the left."),
-        ("5. Parallel branches", "Conv1D, LSTM and GRU read the same embedded sequence. Their outputs are concatenated."),
-        ("6. Metadata + softmax", "Five metadata features pass through a small dense branch, join the text vector, and a softmax returns three class probabilities."),
+        ("5. Branches", "Conv1D, LSTM and GRU read the same embedded sequence. Their outputs are concatenated."),
+        ("6. Softmax", "Five metadata features pass through a small dense branch, join the text vector, and a softmax returns three class probabilities."),
     ]
     row1 = st.columns(3)
     row2 = st.columns(3)
@@ -29,48 +25,45 @@ def render() -> None:
             unsafe_allow_html=True,
         )
 
-    st.markdown(
-        """
-        **Flow:** cleaning → VADER labels (training only) → Word2Vec 100-d → parallel Conv1D / LSTM / GRU
-        branches + metadata → softmax.
-        """
+    st.write(
+        "Cleaning, then VADER labels during training, then Word2Vec, then the parallel "
+        "Conv1D, LSTM and GRU branches with metadata, then softmax."
     )
 
-    st.subheader("Short explanation")
+    st.subheader("Explanation")
     st.write(
-        "A tweet is first reduced to a short sequence of cleaned words. Those words are looked up "
-        "in a 50,000-token vocabulary and turned into 100-dimension vectors. Three neural branches "
-        "then read the same sequence in parallel: Conv1D looks for local phrases, while LSTM and GRU "
-        "read the sequence in order. Account metadata is scaled and passed through a small dense layer. "
-        "The combined representation produces Negative, Neutral and Positive probabilities."
+        "A tweet is reduced to cleaned words, looked up in a 50,000-token vocabulary and "
+        "turned into 100-dimension vectors. Conv1D, LSTM and GRU read the same sequence. "
+        "Scaled metadata joins that text vector, and the model returns Negative, Neutral "
+        "and Positive probabilities."
     )
     st.write(
-        "The explanation on the Analyse page uses token occlusion. Each known word is masked in turn. "
-        "If the predicted-class probability falls, that word supported the prediction."
+        "The Analyse page masks each known word in turn. If the predicted-class probability "
+        "falls, that word supported the prediction."
     )
 
     st.subheader("Limitations")
     st.markdown(
         """
-        - Labels are VADER-generated, not human annotations. Agreement with the dataset's binary sentiment is moderate (Cohen's κ = 0.4250).
+        - Labels are VADER-generated, not human annotations. Agreement with the dataset's binary sentiment is moderate (Cohen's kappa = 0.4250).
         - The model can therefore reproduce lexicon cues more than genuine market opinion.
         - User metadata adds no benefit once the text is used.
         - Word2Vec initialisation did not beat random initialisation.
         - The Parallel Hybrid is competitive with other deep models, and it is not the best model in the benchmark.
         - Live predictions use one seed-42 model, whereas the dashboard headlines average five seeds.
-        - Collection covers February–August 2021 and is uneven, with long gaps from March to June.
+        - Collection covers February to August 2021 and is uneven, with long gaps from March to June.
         - Tweets with fewer than 3 cleaned words, or with many unknown words, are outside the training regime.
         - This tool is a research demonstration. It is not investment advice.
         """
     )
 
-    st.subheader("Short user guide")
+    st.subheader("User guide")
     st.markdown(
         """
-        1. **Analyse a Tweet.** Paste a post or click an example. Open the metadata panel only if you have follower, friend, favourite or verification details. Hashtags are counted from the text unless you override the count.
-        2. **Read the result.** Check the label, confidence and probability chart. Confirm that the cleaned text still contains the words you care about.
-        3. **Read the explanation.** Highlighted words show which cleaned tokens moved the predicted-class probability.
-        4. **Batch Analysis.** Download the sample CSV, upload a file, choose the text column, and download the scored table. A date column unlocks the timeline chart.
-        5. **Model Results Dashboard.** Use this page in the examination demo to show the verified benchmark, ablation and explainability results.
+        1. **Analyse a Tweet.** Paste a tweet or choose an example. Add metadata only if you have it. Hashtags are counted from the text unless you set the count.
+        2. **Read the result.** Check the label, confidence, probability chart and cleaned text.
+        3. **Read the explanation.** Highlighted words show which cleaned tokens moved the prediction.
+        4. **Batch Analysis.** Upload a CSV, choose the text column, and download the scored table. A date column adds the timeline chart.
+        5. **Model Results Dashboard.** Benchmark, ablation and explainability results.
         """
     )

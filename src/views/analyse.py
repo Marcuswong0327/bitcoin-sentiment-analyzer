@@ -34,7 +34,7 @@ EXAMPLES = {
 }
 
 
-@st.cache_resource(show_spinner="Loading the seed-42 hybrid model…")
+@st.cache_resource(show_spinner="Loading model")
 def _cached_model():
     from src.inference import load_model
 
@@ -111,10 +111,6 @@ def _token_html(tokens: list[str], occlusion: list[dict], predicted: str) -> str
 
 def render() -> None:
     st.title("Analyse a Tweet")
-    st.write(
-        "Enter one Twitter/X post. The model reads the cleaned words and optional account "
-        "metadata, then returns a sentiment label and a word-level explanation."
-    )
 
     defaults = default_raw_metadata()
     if "tweet_text" not in st.session_state:
@@ -126,31 +122,24 @@ def render() -> None:
         st.session_state["use_mean_metadata"] = False
         st.session_state["meta_hashtags_override"] = False
 
-    st.caption("Example tweets from the verified smoke test. Click one to load it.")
     example_cols = st.columns(3)
     for column, name in zip(example_cols, ("Positive", "Neutral", "Negative")):
-        if column.button(f"{name} example", width="stretch"):
+        if column.button(name, width="stretch"):
             _apply_example(name)
             st.rerun()
 
     text = st.text_area(
-        "Tweet text",
+        "Tweet",
         key="tweet_text",
         height=140,
-        placeholder="Paste a Bitcoin-related tweet here…",
-        help="URLs, mentions, punctuation and emoji are removed during cleaning, matching training.",
+        placeholder="Paste a tweet",
     )
     auto_hashtags = count_hashtags_from_text(text)
 
-    with st.expander("Optional account metadata", expanded=False):
-        st.caption(
-            "If you leave these at the training-average values, the metadata branch is close to "
-            "its training mean. The project found that metadata adds no predictive benefit."
-        )
+    with st.expander("Account metadata", expanded=False):
         use_mean = st.checkbox(
-            "Use training-mean metadata (ignore the fields below)",
+            "Use training-mean metadata",
             key="use_mean_metadata",
-            help="Sets the five scaled metadata features to zero, which is the training mean.",
         )
         c1, c2, c3 = st.columns(3)
         followers = c1.number_input(
@@ -158,10 +147,9 @@ def render() -> None:
             min_value=0,
             step=1,
             key="meta_followers",
-            help="user_followers. Training dropped rows with missing followers.",
         )
         friends = c2.number_input(
-            "Friends / following",
+            "Friends",
             min_value=0,
             step=1,
             key="meta_friends",
@@ -173,29 +161,27 @@ def render() -> None:
             key="meta_favourites",
         )
         c4, c5 = st.columns(2)
-        verified = c4.checkbox("Verified account", key="meta_verified")
+        verified = c4.checkbox("Verified", key="meta_verified")
         override = c5.checkbox(
-            "Override hashtag count",
+            "Set hashtag count",
             key="meta_hashtags_override",
-            help="By default the app counts #hashtags in the tweet text.",
         )
         if override:
-            hashtags = st.number_input("Hashtag count", min_value=0, step=1, value=auto_hashtags)
+            hashtags = st.number_input("Hashtags", min_value=0, step=1, value=auto_hashtags)
         else:
             hashtags = auto_hashtags
-            st.caption(f"Hashtags counted from the text: **{auto_hashtags}**")
+            st.caption(f"Hashtags: {auto_hashtags}")
 
-    analyse = st.button("Analyse tweet", type="primary")
+    analyse = st.button("Analyse", type="primary")
     if st.session_state.pop("analyse_requested", False):
         analyse = True
 
     if not analyse:
-        st.info("Choose an example or paste a tweet, then select **Analyse tweet**.")
         return
 
     if not str(text).strip():
         st.markdown(
-            '<div class="warn-box">Please enter a tweet before analysing. Empty input cannot be scored.</div>',
+            '<div class="warn-box">Enter a tweet.</div>',
             unsafe_allow_html=True,
         )
         return
@@ -208,7 +194,7 @@ def render() -> None:
         "user_verified": int(bool(verified)),
         "n_hashtags": int(hashtags),
     }
-    with st.spinner("Cleaning the tweet and running the hybrid model…"):
+    with st.spinner("Analysing"):
         result = analyse_tweet(
             text,
             metadata=None if use_mean else metadata,
@@ -218,24 +204,22 @@ def render() -> None:
 
     if not result["tokens"]:
         st.markdown(
-            '<div class="warn-box">After cleaning, no usable words remained. '
-            "The model needs English words of at least two letters after stop-word removal.</div>",
+            '<div class="warn-box">No usable words left after cleaning.</div>',
             unsafe_allow_html=True,
         )
-        st.write("Cleaned text:", result["clean"] or "*(empty)*")
+        st.write(result["clean"] or "Empty.")
         return
 
     if len(result["tokens"]) < 3:
         st.warning(
-            "Fewer than 3 cleaned words remain. Training kept only tweets with at least "
-            "3 cleaned words, so this prediction may be unstable."
+            "Fewer than 3 cleaned words. The prediction may be unstable."
         )
     if result["coverage"]["mostly_unknown"]:
-        unknown = ", ".join(result["coverage"]["unknown_tokens"][:8]) or "—"
+        unknown = ", ".join(result["coverage"]["unknown_tokens"][:8]) or "none listed"
         st.markdown(
-            f'<div class="warn-box">Most cleaned words are unknown to the training vocabulary '
-            f"({result['coverage']['n_unknown']} of {result['coverage']['n_tokens']}). "
-            f"Unknown words include: {html.escape(unknown)}. Treat the prediction with caution.</div>",
+            f'<div class="warn-box">Most words are unknown to the vocabulary '
+            f"({result['coverage']['n_unknown']} of {result['coverage']['n_tokens']}: "
+            f"{html.escape(unknown)}). Treat the prediction with caution.</div>",
             unsafe_allow_html=True,
         )
 
@@ -247,44 +231,30 @@ def render() -> None:
         )
         st.plotly_chart(probability_bar(result["probabilities"]), width="stretch")
     with right:
-        st.subheader("What the model saw")
-        st.write("Cleaned text")
+        st.subheader("Cleaned text")
         st.markdown(
             f'<div class="clean-box">{html.escape(result["clean"])}</div>',
             unsafe_allow_html=True,
         )
-        st.caption(
-            "Cleaning lower-cases the tweet, removes URLs and mentions, keeps hashtag words, "
-            "drops stop-words except no/not/nor/against, and lemmatises the remaining words. "
-            "Only the last 27 cleaned tokens are passed to the model."
-        )
         if use_mean:
-            st.caption("Metadata: training-mean values (scaled zeros).")
+            st.caption("Training-mean metadata.")
         else:
             st.caption(
-                "Metadata used: "
                 f"{int(followers):,} followers, {int(friends):,} friends, "
                 f"{int(favourites):,} favourites, "
                 f"{'verified' if verified else 'not verified'}, "
-                f"{int(hashtags)} hashtag(s)."
+                f"{int(hashtags)} {'hashtag' if int(hashtags) == 1 else 'hashtags'}."
             )
 
-    st.subheader("Word-level explanation")
+    st.subheader("Explanation")
     st.markdown(
         _token_html(result["tokens"][-27:], result["occlusion"], result["prediction"]),
         unsafe_allow_html=True,
     )
-    st.caption(
-        "Darker colour means a larger effect. Words in the sentiment colour supported the "
-        "prediction; grey words opposed it. Unknown words are shown in beige and are not occluded."
-    )
+    st.caption("Colour marks words that supported the prediction. Grey marks words that opposed it.")
     st.write(result["explanation"])
     if result["occlusion"]:
         st.plotly_chart(
             occlusion_bar(result["occlusion"], result["prediction"]),
             width="stretch",
-        )
-        st.caption(
-            "Each score is the original predicted-class probability minus the probability after "
-            "that word is masked. A positive score means the word supported the prediction."
         )

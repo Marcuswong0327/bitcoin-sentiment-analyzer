@@ -128,48 +128,49 @@ def token_occlusion(
     return rows
 
 
+def _join_words(words: list[str]) -> str:
+    quoted = [f"“{word}”" for word in words]
+    if len(quoted) == 1:
+        return quoted[0]
+    if len(quoted) == 2:
+        return f"{quoted[0]} and {quoted[1]}"
+    return f"{', '.join(quoted[:-1])} and {quoted[-1]}"
+
+
 def explain_prediction(result: dict[str, Any]) -> str:
     prediction = result["prediction"]
     confidence = result["confidence"]
     occlusion = result.get("occlusion") or []
     if not result["tokens"]:
-        return "After cleaning, no usable words remained, so the model cannot analyse this text."
+        return "No usable words left after cleaning."
     if not occlusion:
         return (
-            f"The model predicts {prediction} with {confidence:.1%} confidence. "
-            "None of the remaining words are in the training vocabulary, so a word-level "
-            "explanation is not available."
+            f"Predicted {prediction} with {confidence:.1%} confidence. "
+            "No vocabulary words were available to explain."
         )
 
-    supporters = sorted(
-        [item for item in occlusion if item["drop"] > 0],
-        key=lambda item: item["drop"],
-        reverse=True,
-    )
-    opposers = sorted(
-        [item for item in occlusion if item["drop"] < 0],
-        key=lambda item: item["drop"],
-    )
-    parts = [
-        f"The model predicts {prediction} with {confidence:.1%} confidence."
+    supporters = [
+        item["token"]
+        for item in sorted(
+            [item for item in occlusion if item["drop"] > 0],
+            key=lambda item: item["drop"],
+            reverse=True,
+        )[:3]
     ]
+    opposers = [
+        item["token"]
+        for item in sorted(
+            [item for item in occlusion if item["drop"] < 0],
+            key=lambda item: item["drop"],
+        )[:2]
+    ]
+    sentence = f"Predicted {prediction} with {confidence:.1%} confidence"
     if supporters:
-        names = ", ".join(f"“{item['token']}”" for item in supporters[:3])
-        parts.append(
-            f"The words that most support this prediction are {names}: "
-            "masking them lowers the predicted-class probability."
-        )
+        sentence += f", mainly because of {_join_words(supporters)}"
     if opposers:
-        names = ", ".join(f"“{item['token']}”" for item in opposers[:2])
-        parts.append(
-            f"By contrast, {names} pull against the prediction: "
-            "masking them raises the predicted-class probability."
-        )
-    if result["coverage"]["mostly_unknown"]:
-        parts.append(
-            "Most cleaned words are unknown to the vocabulary, so treat this result with caution."
-        )
-    return " ".join(parts)
+        verb = "pulls" if len(opposers) == 1 else "pull"
+        sentence += f", while {_join_words(opposers)} {verb} the other way"
+    return sentence + "."
 
 
 def predict_texts(

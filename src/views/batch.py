@@ -26,7 +26,7 @@ DATE_CANDIDATES = ["date", "created_at", "timestamp", "datetime", "time", "tweet
 SAMPLE_PATH = DATA_DIR / "sample_tweets.csv"
 
 
-@st.cache_resource(show_spinner="Loading the seed-42 hybrid model…")
+@st.cache_resource(show_spinner="Loading model")
 def _cached_model():
     from src.inference import load_model
 
@@ -47,7 +47,7 @@ def _build_metadata(frame: pd.DataFrame, texts: pd.Series) -> tuple[pd.DataFrame
     present = [column for column in META_COLS if column in frame.columns]
     hashtags_col = "hashtags" if "hashtags" in frame.columns else None
     if not present and hashtags_col is None:
-        notes.append("No metadata columns were found. Training-mean metadata will be used.")
+        notes.append("No metadata columns. Training-mean metadata will be used.")
         return pd.DataFrame(), True, notes
 
     meta = pd.DataFrame(index=frame.index)
@@ -56,7 +56,7 @@ def _build_metadata(frame: pd.DataFrame, texts: pd.Series) -> tuple[pd.DataFrame
             meta[column] = pd.to_numeric(frame[column], errors="coerce")
         else:
             meta[column] = defaults[column]
-            notes.append(f"{column} was not in the file, so the training-average value was used.")
+            notes.append(f"{column} missing. Training-average value used.")
     if "user_favourites" in frame.columns:
         meta["user_favourites"] = meta["user_favourites"].fillna(0)
     meta["user_followers"] = meta["user_followers"].fillna(defaults["user_followers"])
@@ -66,16 +66,16 @@ def _build_metadata(frame: pd.DataFrame, texts: pd.Series) -> tuple[pd.DataFrame
         meta["user_verified"] = frame["user_verified"].map(parse_verified)
     else:
         meta["user_verified"] = 0
-        notes.append("user_verified was not in the file, so accounts were treated as unverified.")
+        notes.append("user_verified missing. Accounts treated as unverified.")
 
     if "n_hashtags" in frame.columns:
         meta["n_hashtags"] = pd.to_numeric(frame["n_hashtags"], errors="coerce").fillna(0)
     elif hashtags_col is not None:
         meta["n_hashtags"] = frame[hashtags_col].map(count_hashtags_from_column)
-        notes.append("Hashtag counts were taken from the original hashtags column, matching training.")
+        notes.append("Hashtags counted from the hashtags column.")
     else:
         meta["n_hashtags"] = texts.map(count_hashtags_from_text)
-        notes.append("Hashtag counts were estimated from #tokens in the tweet text.")
+        notes.append("Hashtags counted from the tweet text.")
     return meta[META_COLS], False, notes
 
 
@@ -92,18 +92,14 @@ def _top_words(cleaned: pd.Series, labels: pd.Series, n: int = 8) -> pd.DataFram
 
 def render() -> None:
     st.title("Batch Analysis")
-    st.write(
-        "Score many tweets at once. Upload a CSV, or paste one tweet per line. "
-        f"The app processes up to {MAX_ROWS:,} rows in batches."
-    )
+    st.caption(f"Up to {MAX_ROWS:,} rows. CSV needs a text column. Metadata columns are optional.")
 
     sample_bytes = SAMPLE_PATH.read_bytes()
     st.download_button(
-        "Download sample CSV",
+        "Sample CSV",
         data=sample_bytes,
         file_name="sample_tweets.csv",
         mime="text/csv",
-        help="A small file with text, date and metadata columns, including the smoke-test examples.",
     )
 
     upload_tab, paste_tab = st.tabs(["Upload a CSV", "Paste tweets"])
@@ -116,12 +112,12 @@ def render() -> None:
         if uploaded is not None:
             try:
                 source_frame = pd.read_csv(uploaded)
-            except Exception as exc:
-                st.error(f"The CSV could not be read: {exc}")
+            except Exception:
+                st.error("Could not read the CSV.")
                 source_frame = None
             if source_frame is not None:
                 if source_frame.empty:
-                    st.warning("The uploaded file has no rows.")
+                    st.warning("No rows found.")
                     source_frame = None
                 else:
                     columns = list(source_frame.columns)
@@ -132,43 +128,43 @@ def render() -> None:
                         index=columns.index(guessed),
                     )
                     guessed_date = _guess_column(columns, DATE_CANDIDATES)
-                    date_options = ["(none)"] + columns
+                    date_options = ["None"] + columns
                     date_choice = st.selectbox(
-                        "Date column (optional)",
+                        "Date column",
                         date_options,
                         index=date_options.index(guessed_date) if guessed_date else 0,
                     )
-                    date_column = None if date_choice == "(none)" else date_choice
-                    st.caption(f"{len(source_frame):,} rows · columns: {', '.join(columns)}")
+                    date_column = None if date_choice == "None" else date_choice
+                    st.caption(f"{len(source_frame):,} rows. Columns: {', '.join(columns)}")
 
     with paste_tab:
         pasted = st.text_area(
             "One tweet per line",
             height=180,
-            placeholder="Bitcoin looks strong today\nThe crash is terrible and I am worried",
+            placeholder="One tweet per line",
         )
         if pasted.strip() and source_frame is None:
             lines = [line.strip() for line in pasted.splitlines() if line.strip()]
             source_frame = pd.DataFrame({"text": lines})
             text_column = "text"
-            st.caption(f"{len(lines):,} tweets ready to score. Training-mean metadata will be used.")
+            st.caption(f"{len(lines):,} tweets. Training-mean metadata will be used.")
 
     if source_frame is None or text_column is None:
-        st.info("Upload the sample CSV or paste tweets to begin.")
+        st.info("Upload a CSV or paste tweets.")
         return
 
-    if st.button("Run batch analysis", type="primary"):
+    if st.button("Run batch", type="primary"):
         work = source_frame.copy()
         if len(work) > MAX_ROWS:
             st.warning(
-                f"The file has {len(work):,} rows. Only the first {MAX_ROWS:,} rows will be scored."
+                f"{len(work):,} rows. Only the first {MAX_ROWS:,} will be scored."
             )
             work = work.head(MAX_ROWS).copy()
 
         texts = work[text_column].fillna("").astype(str)
         empty_mask = texts.str.strip().eq("")
         if empty_mask.all():
-            st.error("Every selected text cell is empty.")
+            st.error("No tweet text found.")
             return
 
         meta, use_mean, notes = _build_metadata(work, texts)
@@ -176,10 +172,10 @@ def render() -> None:
             st.caption(note)
 
         _cached_model()
-        progress = st.progress(0.0, text="Scoring tweets…")
+        progress = st.progress(0.0, text="Scoring tweets")
 
         def _update(fraction: float) -> None:
-            progress.progress(min(max(fraction, 0.0), 1.0), text="Scoring tweets…")
+            progress.progress(min(max(fraction, 0.0), 1.0), text="Scoring tweets")
 
         predictions = predict_texts(
             texts.tolist(),
@@ -213,9 +209,9 @@ def render() -> None:
         k3.metric("Neutral", f"{share.get('Neutral', 0):.1%}")
         k4.metric("Negative", f"{share.get('Negative', 0):.1%}")
     else:
-        k2.metric("Positive", "—")
-        k3.metric("Neutral", "—")
-        k4.metric("Negative", "—")
+        k2.metric("Positive", "n/a")
+        k3.metric("Neutral", "n/a")
+        k4.metric("Negative", "n/a")
 
     chart_left, chart_right = st.columns(2)
     with chart_left:
@@ -225,16 +221,16 @@ def render() -> None:
         if date_column and date_column in results.columns:
             timeline = sentiment_over_time(results, date_column)
             if timeline is None:
-                st.info("A date column was selected, but no valid dates could be parsed.")
+                st.info("No valid dates.")
             else:
                 st.plotly_chart(timeline, width="stretch")
         else:
-            st.info("Add a date column to see predicted sentiment over time.")
+            st.info("No date column.")
 
-    st.subheader("Top cleaned words by predicted sentiment")
+    st.subheader("Top words")
     top = _top_words(results["cleaned_text"], results["predicted_label"])
     if top.empty:
-        st.write("No cleaned words were available.")
+        st.write("No cleaned words.")
     else:
         st.dataframe(top, width="stretch", hide_index=True)
 
@@ -259,7 +255,7 @@ def render() -> None:
     csv_buffer = StringIO()
     results.drop(columns=["_parsed_date"], errors="ignore").to_csv(csv_buffer, index=False)
     st.download_button(
-        "Download results as CSV",
+        "Download results",
         data=csv_buffer.getvalue().encode("utf-8"),
         file_name="bitcoin_sentiment_batch_results.csv",
         mime="text/csv",
@@ -268,10 +264,10 @@ def render() -> None:
     short = results[results["n_cleaned_tokens"] < 3]
     if len(short):
         st.caption(
-            f"{len(short):,} row(s) had fewer than 3 cleaned words. Training excluded such tweets."
+            f"{len(short):,} rows had fewer than 3 cleaned words."
         )
     unknown = results[results["unknown_token_share"] >= 0.5]
     if len(unknown):
         st.caption(
-            f"{len(unknown):,} row(s) had at least half of their cleaned words missing from the vocabulary."
+            f"{len(unknown):,} rows had at least half their words missing from the vocabulary."
         )
