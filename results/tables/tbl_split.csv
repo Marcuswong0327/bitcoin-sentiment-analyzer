@@ -1,0 +1,4 @@
+,rows,Negative %,Neutral %,Positive %
+Train 70%,469912,17.1,29.9,53.0
+Validation 10%,67131,17.1,29.9,53.0
+Test 20%,134261,17.1,29.9,53.0

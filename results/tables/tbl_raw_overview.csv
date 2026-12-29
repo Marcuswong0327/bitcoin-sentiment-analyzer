@@ -1,0 +1,5 @@
+check,value
+Raw rows in file,1000025
+Malformed rows dropped,34
+Duplicate raw text,17132
+Duplicate cleanText,230535
